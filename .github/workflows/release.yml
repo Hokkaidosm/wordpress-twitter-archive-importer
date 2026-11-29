@@ -3,7 +3,10 @@ name: Upload Release Archive
 on:
   push:
     tags:
-      - "v[0-9]+\\.[0-9]+"
+      - "v*.*"
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -19,9 +22,10 @@ jobs:
           echo ::set-output name=filename::twitter-archive-importer
           echo "Version: $VERSION"
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
-          token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          ref: ${{ github.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           submodules: true
       - name: Setup PHP
         uses: "shivammathur/setup-php@v2"
@@ -36,17 +40,17 @@ jobs:
         id: create_release
         uses: actions/create-release@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: ${{ github.ref }}
-          release_name: Release ${{ github.ref }}
+          tag_name: ${{ github.ref_name }}
+          release_name: Release ${{ github.ref_name }}
           draft: false
           prerelease: false
       - name: Upload Release Archive
         id: upload-release-archive
         uses: actions/upload-release-asset@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
           asset_path: ./${{ steps.version.outputs.filename }}.zip
