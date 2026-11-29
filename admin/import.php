@@ -20,7 +20,7 @@
 /** @var TwitterArchiveImporter $twitterArchiveImporter */
 
 /** oEmbedエンドポイント */
-const oEmbedEndpoint = "https://publish.twitter.com/oembed";
+const oEmbedEndpoint = "https://publish.x.com/oembed";
 
 function remove_js_header($js): string
 {
@@ -636,6 +636,7 @@ function getMultiContents($url_list): array
         $ch_list[$url] = curl_init($url);
         curl_setopt($ch_list[$url], CURLOPT_RETURNTRANSFER, TRUE);
         curl_setopt($ch_list[$url], CURLOPT_TIMEOUT, 10);
+        curl_setopt($ch_list[$url], CURLOPT_FOLLOWLOCATION, true);
         curl_multi_add_handle($mh, $ch_list[$url]);
     }
 
